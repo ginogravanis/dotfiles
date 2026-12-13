@@ -1,5 +1,20 @@
 #!/usr/bin/env bash
 
-if ! rclone check ~/dropbox dropbox:; then
-   rclone sync -P ~/dropbox/ dropbox: && notify-send -u low "Dropbox up to date"
+dir="$HOME/dropbox"
+marker="${XDG_STATE_HOME:-$HOME/.local/state}/dropbox-synced"
+
+if ! rclone config show dropbox 2>/dev/null | grep -q '^token'; then
+   rclone config create dropbox dropbox || exit 1
+fi
+
+mkdir -p "$dir" "$(dirname "$marker")"
+
+first=
+[ -e "$marker" ] || first="--resync --resync-mode newer"
+
+if rclone bisync "$HOME/dropbox" dropbox: $first --resilient --recover --conflict-resolve newer -v; then
+   touch "$marker"
+   notify-send -u low "Dropbox up to date"
+else
+   notify-send -u critical "Dropbox sync failed"
 fi
