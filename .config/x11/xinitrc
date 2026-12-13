@@ -3,6 +3,7 @@
 autostart=(
    "unclutter --exclude-root"
    "bar -t 5"
+   picom
    dunst
 )
 
