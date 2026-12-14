@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# Exclude commands beginning with space from history
+export HISTCONTROL=ignoreboth
+
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
