@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# depends: mpv
+# ramplay: copy a file into RAM, play it with mpv, then clean up
+
+if ! command -v mpv >/dev/null 2>&1; then
+   echo "Missing dependency: mpv"
+   exit 1
+fi
+
+if [[ $# -ne 1 || ! -f $1 ]]; then
+   echo "usage: ${0##*/} FILE" >&2
+   exit 1
+fi
+
+tmp=$(mktemp -d /dev/shm/ramplay.XXXXXX) || exit 1
+trap 'rm -rf -- "$tmp"' EXIT
+
+cp -- "$1" "$tmp/" || exit 1
+mpv -- "$tmp/${1##*/}"
